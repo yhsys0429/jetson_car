@@ -4,6 +4,10 @@
 
 ## 개발 및 배포 환경
 
+- Windows에서는 저장소 루트의 `run.bat`에서 번호를 선택한다. WSL Ubuntu-24.04에서 1번 로컬 설정과 2번 SSH 등록을 분리했다. 1번이 성공하면 Windows 바탕화면에 Jetson Car 메뉴 바로가기를 만든다. 기존 개발 PC의 CMD에서 1번 빌드와 테스트 4개 통과를 확인했다. 초기 상태의 PC 설치는 아직 검증하지 않았다.
+
+- WSL의 `jetson/run.sh`로 두 패키지를 로컬 빌드하고 YOLO 깊이 테스트를 실행한다. 개발 중인 소스는 SSH와 rsync로 Jetson의 별도 `~/jetson_car_dev`에 전송한다. 기존 Git 배포와 센서 작업공간은 유지한다. 로컬 모의 배포를 확인했으며 Jetson 공개키 등록과 실기 검증은 남아 있다.
+
 - WSL2 Ubuntu 24.04와 ROS 2 Jazzy에서 Git 저장소의 `jetson/src/yolo_perception`을 개발한다. 센서 없이 확인할 때는 CPU와 rosbag을 사용한다.
 - Jetson Orin Nano에서는 기존 `~/ros2_ws`에서 D435 연동, 빌드, 성능 검증을 수행한다. LiDAR, RealSense, navigation과 팀원 패키지는 기존 작업 공간에서 관리한다.
 - WSL에서 검증한 커밋을 개인 Fork에 Push하고 Jetson의 Git 클론에서 Pull한다. 기존 패키지 경로와 로컬 변경을 확인한 뒤 `yolo_perception` 소스만 `~/ros2_ws/src`에 연결해 선택 빌드한다. 소스 수정은 Git에서 관리한다.
