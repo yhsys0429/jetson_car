@@ -1,2 +1,13 @@
 .vscode/
 .DS_Store
+
+# Personal Windows launcher and WSL development tools
+/run.bat
+/jetson/run.sh
+/jetson/tools/desktop.ps1
+/jetson/tools/menu.sh
+/jetson/tools/setup.sh
+/jetson/tools/capture_agent.py
+/jetson/tools/check_gpu.py
+/jetson/tools/preview.py
+/jetson/LOCAL_TOOLS.md

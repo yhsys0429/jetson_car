@@ -4,9 +4,7 @@
 
 ## 개발 및 배포 환경
 
-- Windows에서는 저장소 루트의 `run.bat`에서 번호를 선택한다. WSL Ubuntu-24.04에서 1번 로컬 설정과 2번 SSH 등록을 분리했다. 1번이 성공하면 Windows 바탕화면에 Jetson Car 메뉴 바로가기를 만든다. 기존 개발 PC의 CMD에서 1번 빌드와 테스트 4개 통과를 확인했다. 초기 상태의 PC 설치는 아직 검증하지 않았다.
-
-- WSL의 `jetson/run.sh`로 두 패키지를 로컬 빌드하고 YOLO 깊이 테스트를 실행한다. 개발 중인 소스는 SSH와 rsync로 Jetson의 별도 `~/jetson_car_dev`에 전송한다. 기존 Git 배포와 센서 작업공간은 유지한다. 로컬 모의 배포를 확인했으며 Jetson 공개키 등록과 실기 검증은 남아 있다.
+- 팀 main `204b433`을 병합했다. [비전 요구사항과 ROS 2 인터페이스](../docs/vision-interfaces.md)에 현재 입출력과 중앙선, 추적, 지도 라벨링 제안을 구분했다. 네 패키지 빌드와 임시 디렉터리 모의 배포를 검증했다. LiDAR SDK에는 컴파일 경고가 남아 있다.
 
 - WSL2 Ubuntu 24.04와 ROS 2 Jazzy에서 Git 저장소의 `jetson/src/yolo_perception`을 개발한다. 센서 없이 확인할 때는 CPU와 rosbag을 사용한다.
 - Jetson Orin Nano에서는 기존 `~/ros2_ws`에서 D435 연동, 빌드, 성능 검증을 수행한다. LiDAR, RealSense, navigation과 팀원 패키지는 기존 작업 공간에서 관리한다.
@@ -18,7 +16,7 @@ Jetson의 현재 소스 배치, 빌드 옵션, CUDA Python과 가중치 경로�
 ## Jetson 작업공간과 향후 통합
 
 - `~/ros2_ws`는 기존 Jetson 센서·navigation 환경을 재사용해 D435와 YOLO를 실기 검증하는 작업공간이다. ROS 2 Jazzy를 불러온 뒤 `source ~/ros2_ws/install/setup.bash`를 실행한다.
-- `~/jetson_car/jetson`은 팀 저장소의 ROS 2 작업공간이다. STM32 브리지와 SSH 키보드 릴레이는 이 위치에서 빌드하며, ROS 2 Jazzy를 불러온 뒤 `source ~/jetson_car/jetson/install/setup.bash`를 실행한다. 공용 브랜치의 YOLO 직접 빌드와 LiDAR·레이저 오도메트리 의존성 가져오기도 이 위치를 기준으로 한다. 실행 절차는 [작업공간 README](README.md)에 있다.
+- `~/jetson_car/jetson`은 팀 저장소의 ROS 2 작업공간이다. STM32 브리지와 SSH 키보드 릴레이는 이 위치에서 빌드하며, ROS 2 Jazzy를 불러온 뒤 `source ~/jetson_car/jetson/install/setup.bash`를 실행한다. 공용 브랜치의 YOLO 직접 빌드와 저장소에 포함된 LiDAR·레이저 오도메트리 빌드도 이 위치를 기준으로 한다. 실행 절차는 [작업공간 README](README.md)에 있다.
 - 향후 통합 단계에서는 패키지별 소스 및 설치 위치, 중복 패키지, 환경을 불러오는 순서와 SSH 릴레이의 고정 경로를 점검해 작업공간을 정리해야 한다.
 
 ## WSL2 개발 환경 및 CPU 검증
@@ -29,7 +27,7 @@ WSL2에서 Jetson과 D435 없이 객체 검출과 거리 계산 알고리즘을 
 - `yolo_perception` 빌드와 기존 깊이 샘플링 단위 테스트 4개를 통과했다. 검증에 사용한 YOLO11n 가중치는 `jetson/.venv/models/yolo11n.pt`에 있으며 SHA-256은 `0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1`이다.
 - 공식 샘플 RGB 이미지, 픽셀마다 `2.0 m`인 합성 깊이 영상, 카메라 내부 파라미터를 담은 임시 MCAP을 재생했다. CPU에서 버스와 사람을 검출하고 `/perception/detections`와 `/perception/annotated_image`를 수신했다. 출력 XYZ는 검출 상자 중심과 입력 깊이로 계산한 기대값과 일치했다.
 
-이 검증으로 합성 입력에 대한 거리 계산을 확인했다. 실제 D435의 거리 측정 정확도는 실측 기준값이 포함된 녹화 또는 실기 시험으로 검증한다. 현재 WSL2에서 GPU 접근은 확인되지 않았으며, 본격적인 모델 학습 전에 확인한다.
+이 검증으로 합성 입력에 대한 거리 계산을 확인했다. 실제 D435의 거리 측정 정확도는 실측 기준값이 포함된 녹화 또는 실기 시험으로 검증한다. 2026-12-17에 WSL에서 RTX 4060(8188 MiB), 드라이버 610.88을 확인했다. 별도 `~/yolo/.venv`의 PyTorch 2.14.0+cu130, CUDA 13.0, Ultralytics 8.4.166으로 YOLO11n 합성 입력의 순전파·역전파·가중치 갱신을 검증했다. 실제 프로젝트 데이터 학습은 진행하지 않았다.
 
 WSL2에서 이어갈 작업은 모델별 Precision·Recall·F1-score 비교, 사람·방지턱·신호등 데이터셋 구축, 사용자 환경 특화 모델 학습, 객체 추적·지도 라벨링·정지 판단 알고리즘 개발이다.
 
@@ -109,3 +107,9 @@ WSL2 CPU에서 COCO128 이미지 128장과 정답 객체 929개를 동일 조건
 ## 남은 검증
 
 컵을 대상으로 한 단일 실기 검증에서 계산한 직선거리 약 0.181 m와 실측 약 0.25 m 사이에 약 0.07 m 차이가 있었다. 검출 상자 중심의 깊이 샘플링 정확도를 추가로 검증해야 한다. 객체 추적 ID는 아직 구현되지 않았다.
+
+## 강의장 데이터 수집
+
+[첫 촬영 계획과 라벨 기준](../docs/classroom-dataset.md)에 따라 기존 D435 녹화 2개에서 검토용 RGB 56장을 로컬에 추출했다. 이 중 4장은 과거 YOLO11n 가상 정지 시험의 오정지 구간이다. 새 데이터 학습과 정답 박스 작성은 아직 진행하지 않았다.
+
+12월 4일 녹화는 손에 들고 촬영했다. 차량에 고정한 녹화는 별도 세션으로 관리한다. Jetson에 RGB, 정렬 깊이와 CameraInfo를 함께 저장한다. WSL 녹화 재생으로 검증했으며 실기 연결은 미확인이다.
